@@ -16,3 +16,18 @@ CREATE PROCEDURE sp_atualizar_ano_vestibular(IN p_id BIGINT, IN p_ano INT)
 BEGIN
     UPDATE vestibular SET ano = p_ano WHERE id = p_id;
 END$$
+
+DROP PROCEDURE IF EXISTS sp_cadastrar_livro$$
+
+CREATE PROCEDURE sp_cadastrar_livro(
+    IN p_titulo VARCHAR(255),
+    IN p_autor VARCHAR(255),
+    IN p_vestibular_id BIGINT,
+    OUT p_id BIGINT
+)
+BEGIN
+INSERT INTO livro (titulo, autor, vestibular_id)
+VALUES (p_titulo, p_autor, p_vestibular_id);
+
+SET p_id = LAST_INSERT_ID();
+END$$

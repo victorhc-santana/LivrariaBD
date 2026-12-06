@@ -1,9 +1,9 @@
+
 package com.livraria.demo.controller;
 
 import com.livraria.demo.dto.LivroDTO;
 import com.livraria.demo.dto.LivroRequest;
 import com.livraria.demo.model.Livro;
-import com.livraria.demo.model.Vestibular;
 import com.livraria.demo.repository.LivroRepository;
 import com.livraria.demo.repository.VestibularRepository;
 import org.springframework.http.HttpStatus;
@@ -36,10 +36,23 @@ public class LivroController {
 
     @PostMapping("/vestibulares/{vestibularId}/livros")
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public LivroDTO criar(@PathVariable Long vestibularId, @RequestBody LivroRequest req) {
-        Vestibular v = vestibulares.findById(vestibularId).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Vestibular nao encontrado"));
-        return new LivroDTO(livros.save(new Livro(req.titulo(), req.autor(), v)));
+
+        if (!vestibulares.existsById(vestibularId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Vestibular nao encontrado"
+            );
+        }
+
+        Long id = livros.cadastrarPorProcedure(
+                req.titulo(),
+                req.autor(),
+                vestibularId
+        );
+
+        return new LivroDTO(achar(id));
     }
 
     @PutMapping("/livros/{id}")
